@@ -131,6 +131,9 @@ id=553  openrouter/openai/gpt-4.1  223in / 48out  $0.00083  status=ok
 
 ### Run B — moderate, $0.02 · `run-d0d3d660fd07`
 
+**Prompt** — *"In two sentences, explain what a token budget is for an AI agent."*
+(identical to every run; principal `course / s15 / iso-moderate / assistant`)
+
 **Tier and model** — requested `frontier`, served **`standard`**, decision
 **`downgrade`**. `gemini_1 / gemini-3.1-flash-lite`.
 
@@ -150,8 +153,22 @@ allowance against a worst-case projection, not by money already consumed. Actual
 cost came to $0.00015, so this run used **0.76%** of its ceiling while being
 refused the tier it asked for.
 
-**Ordered event trace** — identical shape to Run A.
-**Jaeger trace ID** — `b712d3f6edb1b59c1b4526c494b7a872`, 10 spans.
+**Ordered event trace**
+
+```
+1 run_started
+2 graph_patched    reason='first frontier selected for memory'   add=[recall]
+3 task_started     recall
+4 task_succeeded   recall
+5 graph_patched    reason='authorized retrieval completed'       add=[answer]
+6 task_started     answer
+7 task_succeeded   answer   (metered_calls=1)
+8 graph_patched    reason='grounded answer produced'             finish
+```
+
+**Jaeger trace ID** — `b712d3f6edb1b59c1b4526c494b7a872`, 10 spans
+(`run 1 · agent_loop 3 · plan 3 · node 2 · provider_call 1`).
+
 **Ledger row**
 
 ```
@@ -168,10 +185,36 @@ id=554  gemini_1/gemini-3.1-flash-lite  223in / 64out  $0.00015175  status=ok
 
 ### Run C — tight, $0.0016 · `run-894e61e549d0`
 
+**Prompt** — *"In two sentences, explain what a token budget is for an AI agent."*
+(identical to every run; principal `course / s15 / iso-tight / assistant`)
+
 **Tier and model** — requested `frontier`, served **`economy`**, decision
-**`downgrade`** — two rungs down. `groq / openai/gpt-oss-120b`.
-**Ordered event trace** — identical shape to Run A.
-**Jaeger trace ID** — `b635168f331071bcabd4d688c1fc2136`, 10 spans.
+**`downgrade`** — **two rungs down**. `groq / openai/gpt-oss-120b`.
+
+```
+budget                         $0.0016000
+minus 20% reserve              $0.0012800   <- allowance allocated to `answer`
+frontier worst-case projection $0.0334800   -> does not fit
+standard worst-case projection $0.0016250   -> still does not fit
+economy  worst-case projection $0.0004374   -> fits
+```
+
+**Ordered event trace**
+
+```
+1 run_started
+2 graph_patched    reason='first frontier selected for memory'   add=[recall]
+3 task_started     recall
+4 task_succeeded   recall
+5 graph_patched    reason='authorized retrieval completed'       add=[answer]
+6 task_started     answer
+7 task_succeeded   answer   (metered_calls=1)
+8 graph_patched    reason='grounded answer produced'             finish
+```
+
+**Jaeger trace ID** — `b635168f331071bcabd4d688c1fc2136`, 10 spans
+(`run 1 · agent_loop 3 · plan 3 · node 2 · provider_call 1`).
+
 **Ledger row**
 
 ```
@@ -187,8 +230,12 @@ id=555  groq/openai/gpt-oss-120b  286in / 76out  $0.0000999  status=ok
 
 ### Run D — impossible, $0.0000004 · `run-68656ae2d7c5`
 
-**Tier and model** — none. The controller walked the ladder to its cheapest rung,
-found even that unaffordable, and **refused**.
+**Prompt** — *"In two sentences, explain what a token budget is for an AI agent."*
+(identical to every run; principal `course / s15 / iso-impossible / assistant`)
+
+**Tier and model** — **none served.** Requested `frontier`; the controller walked
+the ladder to its cheapest rung, found even that unaffordable, and **refused**
+before contacting any provider.
 
 **Ordered event trace** — diverges at exactly one event:
 
