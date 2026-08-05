@@ -1,0 +1,1228 @@
+{
+  "proof": "p4_trace_export",
+  "ok": true,
+  "mode": "live",
+  "mode_detail": {
+    "base_url": "http://127.0.0.1:8111"
+  },
+  "arguments": {
+    "task": "Compare two approaches to bounding agent spend.",
+    "budget": 0.02,
+    "principal": "demo/you",
+    "respond_as": "text",
+    "otel_endpoint": "http://127.0.0.1:4318/v1/traces"
+  },
+  "economics": {
+    "directory": "<repo>/config",
+    "currency": "USD",
+    "tier_order": [
+      "economy",
+      "standard",
+      "frontier"
+    ],
+    "default_tier": "standard",
+    "tier_models": {
+      "economy": "openai/gpt-oss-120b",
+      "standard": "gemini-3.1-flash-lite",
+      "frontier": "openai/gpt-4.1"
+    },
+    "default_budget": 0.05,
+    "thresholds": {
+      "downgrade_at": 0.5,
+      "refuse_at": 0.9,
+      "headroom_fraction": 0.02,
+      "reserve_fraction": 0.2,
+      "max_calls_per_run": 60,
+      "max_calls_per_node": 6
+    }
+  },
+  "facts": {
+    "journal events": 8,
+    "spans": 10,
+    "span kinds": {
+      "plan": 3,
+      "node": 2,
+      "agent_loop": 3,
+      "provider_call": 1,
+      "run": 1
+    },
+    "provider calls": 1,
+    "input tokens": 216,
+    "output tokens": 356,
+    "span cost total": "0.00058800",
+    "ledger spent": "0.00058800",
+    "trace ids": [
+      "a59536ca222c7dc18c836df9f41d55cc"
+    ],
+    "otlp endpoint": "http://127.0.0.1:4318/v1/traces",
+    "trace query url": "http://127.0.0.1:16686",
+    "backend query": "http://127.0.0.1:16686/api/traces/a59536ca222c7dc18c836df9f41d55cc",
+    "backend spans": 10,
+    "backend span kinds": {
+      "plan": 3,
+      "node": 2,
+      "agent_loop": 3,
+      "provider_call": 1,
+      "run": 1
+    },
+    "backend service": [
+      "s15code"
+    ]
+  },
+  "checks": [
+    {
+      "claim": "every level of the hierarchy is present",
+      "ok": true,
+      "observed": [
+        "agent_loop",
+        "node",
+        "plan",
+        "provider_call",
+        "run"
+      ]
+    },
+    {
+      "claim": "run -> agent loop -> plan -> node -> provider call",
+      "ok": true,
+      "observed": "every parent is the expected kind"
+    },
+    {
+      "claim": "one run is one trace",
+      "ok": true,
+      "observed": [
+        "a59536ca222c7dc18c836df9f41d55cc"
+      ]
+    },
+    {
+      "claim": "gen_ai.* usage attributes on every provider call",
+      "ok": true,
+      "observed": "1 spans carry all of ['gen_ai.provider.name', 'gen_ai.request.model', 'gen_ai.usage.input_tokens', 'gen_ai.usage.output_tokens']"
+    },
+    {
+      "claim": "cost per provider-call span",
+      "ok": true,
+      "observed": "all 1 priced"
+    },
+    {
+      "claim": "span costs sum to the ledger",
+      "ok": true,
+      "observed": "delta 0.000e+00"
+    },
+    {
+      "claim": "span token counts match the ledger",
+      "ok": true,
+      "observed": "216 == 216"
+    },
+    {
+      "claim": "content capture is off by default",
+      "ok": true,
+      "observed": "capture_content=False, message attrs on 0 spans, task text present: False"
+    },
+    {
+      "claim": "the tape alone rebuilds the trace",
+      "ok": true,
+      "observed": "1 provider calls from events only"
+    },
+    {
+      "claim": "spans were exported over the wire",
+      "ok": true,
+      "observed": "exported_over_the_wire=True"
+    },
+    {
+      "claim": "a real trace lands in the backend, fetched back by id",
+      "ok": true,
+      "observed": "10 spans returned"
+    },
+    {
+      "claim": "the backend holds every span this process emitted",
+      "ok": true,
+      "observed": "10 in backend == 10 emitted"
+    },
+    {
+      "claim": "the hierarchy survives the wire (parents read from the backend)",
+      "ok": true,
+      "observed": [
+        "agent_loop",
+        "node",
+        "plan",
+        "provider_call",
+        "run"
+      ]
+    },
+    {
+      "claim": "gen_ai.usage.* and cost are visible on the backend's spans",
+      "ok": true,
+      "observed": [
+        {
+          "gen_ai.provider.name": "gemini_1",
+          "gen_ai.request.model": "gemini-3.1-flash-lite",
+          "gen_ai.usage.input_tokens": 216,
+          "gen_ai.usage.output_tokens": 356,
+          "s15.cost": 0.000588
+        }
+      ]
+    },
+    {
+      "claim": "no prompt or completion text reached the backend",
+      "ok": true,
+      "observed": "none of ['input.messages', 'output.messages', 'prompt', 'completion'] appears in any backend tag"
+    }
+  ],
+  "detail": {
+    "backend_trace": {
+      "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+      "spans": [
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "850ce848fc469d0c",
+          "operationName": "plan",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "beb15b11a56fe7f7"
+            }
+          ],
+          "startTime": 1785668306495643,
+          "duration": 0,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.plan.added",
+              "type": "string",
+              "value": "recall"
+            },
+            {
+              "key": "s15.plan.added_count",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.plan.cancelled",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "key": "s15.plan.finish",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "key": "s15.plan.reason",
+              "type": "string",
+              "value": "first frontier selected for memory"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "plan"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": [
+            "Negative duration detected, sanitizing end timestamp. Original end timestamp: 2026-08-02 10:58:26.495643904 +0000 UTC, adjusted to: 2026-08-02 10:58:26.495643905 +0000 UTC"
+          ]
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "b5fd756e64b80b6d",
+          "operationName": "node recall",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "beb15b11a56fe7f7"
+            }
+          ],
+          "startTime": 1785668306496644,
+          "duration": 999,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.agent.name",
+              "type": "string",
+              "value": "memory_recall"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "execute_tool"
+            },
+            {
+              "key": "gen_ai.tool.name",
+              "type": "string",
+              "value": "memory_recall"
+            },
+            {
+              "key": "s15.node.id",
+              "type": "string",
+              "value": "recall"
+            },
+            {
+              "key": "s15.node.state",
+              "type": "string",
+              "value": "succeeded"
+            },
+            {
+              "key": "s15.run.id",
+              "type": "string",
+              "value": "run-1df3248354f2"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "node"
+            },
+            {
+              "key": "s15.tier",
+              "type": "string",
+              "value": "economy"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "beb15b11a56fe7f7",
+          "operationName": "agent loop 1",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "27f9745c18bbc976"
+            }
+          ],
+          "startTime": 1785668306495643,
+          "duration": 2000,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.loop.round",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.loop.trigger_event",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "agent_loop"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "f8227887b0b186df",
+          "operationName": "plan",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "7b903cd4be53f797"
+            }
+          ],
+          "startTime": 1785668306498643,
+          "duration": 0,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.plan.added",
+              "type": "string",
+              "value": "answer"
+            },
+            {
+              "key": "s15.plan.added_count",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.plan.cancelled",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "key": "s15.plan.finish",
+              "type": "bool",
+              "value": false
+            },
+            {
+              "key": "s15.plan.reason",
+              "type": "string",
+              "value": "authorized retrieval completed"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "plan"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": [
+            "Negative duration detected, sanitizing end timestamp. Original end timestamp: 2026-08-02 10:58:26.498643968 +0000 UTC, adjusted to: 2026-08-02 10:58:26.498643969 +0000 UTC"
+          ]
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "5240abe5a37c389f",
+          "operationName": "chat gemini-3.1-flash-lite",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "aea3d7eac0a730e7"
+            }
+          ],
+          "startTime": 1785668306494643,
+          "duration": 2321000,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "chat"
+            },
+            {
+              "key": "gen_ai.provider.name",
+              "type": "string",
+              "value": "gemini_1"
+            },
+            {
+              "key": "gen_ai.request.model",
+              "type": "string",
+              "value": "gemini-3.1-flash-lite"
+            },
+            {
+              "key": "gen_ai.request.reasoning_effort",
+              "type": "string",
+              "value": "off"
+            },
+            {
+              "key": "gen_ai.response.model",
+              "type": "string",
+              "value": "gemini-3.1-flash-lite"
+            },
+            {
+              "key": "gen_ai.usage.input_tokens",
+              "type": "int64",
+              "value": 216
+            },
+            {
+              "key": "gen_ai.usage.output_tokens",
+              "type": "int64",
+              "value": 356
+            },
+            {
+              "key": "s15.budget.decision",
+              "type": "string",
+              "value": "downgrade"
+            },
+            {
+              "key": "s15.budget.remaining",
+              "type": "float64",
+              "value": 0.019412
+            },
+            {
+              "key": "s15.cost",
+              "type": "float64",
+              "value": 0.000588
+            },
+            {
+              "key": "s15.cost.projected",
+              "type": "float64",
+              "value": 0.00162375
+            },
+            {
+              "key": "s15.currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "key": "s15.node.id",
+              "type": "string",
+              "value": "answer"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "provider_call"
+            },
+            {
+              "key": "s15.tier",
+              "type": "string",
+              "value": "standard"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "aea3d7eac0a730e7",
+          "operationName": "node answer",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "7b903cd4be53f797"
+            }
+          ],
+          "startTime": 1785668306494643,
+          "duration": 2321000,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.agent.name",
+              "type": "string",
+              "value": "answer_with_evidence"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "execute_tool"
+            },
+            {
+              "key": "gen_ai.tool.name",
+              "type": "string",
+              "value": "answer_with_evidence"
+            },
+            {
+              "key": "s15.node.id",
+              "type": "string",
+              "value": "answer"
+            },
+            {
+              "key": "s15.node.state",
+              "type": "string",
+              "value": "succeeded"
+            },
+            {
+              "key": "s15.run.id",
+              "type": "string",
+              "value": "run-1df3248354f2"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "node"
+            },
+            {
+              "key": "s15.tier",
+              "type": "string",
+              "value": "frontier"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [
+            {
+              "timestamp": 1785668308963269,
+              "fields": [
+                {
+                  "key": "event",
+                  "type": "string",
+                  "value": "budget.decision"
+                },
+                {
+                  "key": "s15.budget.decision",
+                  "type": "string",
+                  "value": "downgrade"
+                },
+                {
+                  "key": "s15.budget.projected_cost",
+                  "type": "float64",
+                  "value": 0.00162375
+                },
+                {
+                  "key": "s15.budget.reason",
+                  "type": "string",
+                  "value": "frontier does not fit the 0.016000 node allowance"
+                },
+                {
+                  "key": "s15.tier",
+                  "type": "string",
+                  "value": "standard"
+                },
+                {
+                  "key": "s15.tier.requested",
+                  "type": "string",
+                  "value": "frontier"
+                }
+              ]
+            }
+          ],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "7b903cd4be53f797",
+          "operationName": "agent loop 2",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "27f9745c18bbc976"
+            }
+          ],
+          "startTime": 1785668306494643,
+          "duration": 2321000,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.loop.round",
+              "type": "int64",
+              "value": 2
+            },
+            {
+              "key": "s15.loop.trigger_event",
+              "type": "int64",
+              "value": 4
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "agent_loop"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "ed5ac7f73c6b69ac",
+          "operationName": "plan",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "9b4e59139b4711a8"
+            }
+          ],
+          "startTime": 1785668306501643,
+          "duration": 0,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.plan.added",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "key": "s15.plan.added_count",
+              "type": "int64",
+              "value": 0
+            },
+            {
+              "key": "s15.plan.cancelled",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "key": "s15.plan.finish",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "key": "s15.plan.reason",
+              "type": "string",
+              "value": "grounded answer produced"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "plan"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": [
+            "Negative duration detected, sanitizing end timestamp. Original end timestamp: 2026-08-02 10:58:26.501643776 +0000 UTC, adjusted to: 2026-08-02 10:58:26.501643777 +0000 UTC"
+          ]
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "9b4e59139b4711a8",
+          "operationName": "agent loop 3",
+          "references": [
+            {
+              "refType": "CHILD_OF",
+              "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+              "spanID": "27f9745c18bbc976"
+            }
+          ],
+          "startTime": 1785668306501643,
+          "duration": 0,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.loop.round",
+              "type": "int64",
+              "value": 3
+            },
+            {
+              "key": "s15.loop.trigger_event",
+              "type": "int64",
+              "value": 7
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "agent_loop"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": [
+            "Negative duration detected, sanitizing end timestamp. Original end timestamp: 2026-08-02 10:58:26.501643776 +0000 UTC, adjusted to: 2026-08-02 10:58:26.501643777 +0000 UTC"
+          ]
+        },
+        {
+          "traceID": "a59536ca222c7dc18c836df9f41d55cc",
+          "spanID": "27f9745c18bbc976",
+          "operationName": "run run-1df3248354f2",
+          "references": [],
+          "startTime": 1785668306494643,
+          "duration": 2321000,
+          "tags": [
+            {
+              "key": "otel.scope.name",
+              "type": "string",
+              "value": "s15code.telemetry"
+            },
+            {
+              "key": "gen_ai.agent.name",
+              "type": "string",
+              "value": "s15code"
+            },
+            {
+              "key": "gen_ai.operation.name",
+              "type": "string",
+              "value": "invoke_agent"
+            },
+            {
+              "key": "s15.budget.downgrades",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.budget.refusals",
+              "type": "int64",
+              "value": 0
+            },
+            {
+              "key": "s15.budget.remaining",
+              "type": "float64",
+              "value": 0.019412
+            },
+            {
+              "key": "s15.budget.spent",
+              "type": "float64",
+              "value": 0.000588
+            },
+            {
+              "key": "s15.budget.total",
+              "type": "float64",
+              "value": 0.02
+            },
+            {
+              "key": "s15.cost",
+              "type": "float64",
+              "value": 0.000588
+            },
+            {
+              "key": "s15.currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "key": "s15.journal.events",
+              "type": "int64",
+              "value": 8
+            },
+            {
+              "key": "s15.loops",
+              "type": "int64",
+              "value": 3
+            },
+            {
+              "key": "s15.principal",
+              "type": "string",
+              "value": "demo/you"
+            },
+            {
+              "key": "s15.provider_calls",
+              "type": "int64",
+              "value": 1
+            },
+            {
+              "key": "s15.run.finished",
+              "type": "bool",
+              "value": true
+            },
+            {
+              "key": "s15.run.id",
+              "type": "string",
+              "value": "run-1df3248354f2"
+            },
+            {
+              "key": "s15.span.kind",
+              "type": "string",
+              "value": "run"
+            },
+            {
+              "key": "span.kind",
+              "type": "string",
+              "value": "internal"
+            }
+          ],
+          "logs": [],
+          "processID": "p1",
+          "warnings": null
+        }
+      ],
+      "processes": {
+        "p1": {
+          "serviceName": "s15code",
+          "tags": [
+            {
+              "key": "service.instance.id",
+              "type": "string",
+              "value": "cea0a468-d806-42f2-b81e-cc3095ce9379"
+            },
+            {
+              "key": "telemetry.sdk.language",
+              "type": "string",
+              "value": "python"
+            },
+            {
+              "key": "telemetry.sdk.name",
+              "type": "string",
+              "value": "opentelemetry"
+            },
+            {
+              "key": "telemetry.sdk.version",
+              "type": "string",
+              "value": "1.44.0"
+            }
+          ]
+        }
+      },
+      "warnings": null
+    },
+    "budget": {
+      "run_id": "run-1df3248354f2",
+      "principal": "demo/you",
+      "currency": "USD",
+      "total": 0.02,
+      "spent": 0.000588,
+      "remaining": 0.019412,
+      "pressure": 0.0294,
+      "reserve": 0.004,
+      "calls": 1,
+      "downgrades": 1,
+      "branches": 0,
+      "refusals": 0,
+      "reservations": {},
+      "by_tier": {
+        "standard": {
+          "calls": 1,
+          "cost": 0.000588,
+          "input_tokens": 216,
+          "output_tokens": 356
+        }
+      },
+      "charges": [
+        {
+          "sequence": 1,
+          "node_id": "answer",
+          "role": "answer_with_evidence",
+          "tier": "standard",
+          "provider": "gemini_1",
+          "model": "gemini-3.1-flash-lite",
+          "input_tokens": 216,
+          "output_tokens": 356,
+          "cache_read_tokens": 0,
+          "cache_write_tokens": 0,
+          "cost": 0.000588,
+          "projected_cost": 0.00162375,
+          "latency_ms": 2321.0,
+          "started_at": 1785668306.494644,
+          "decision": "downgrade",
+          "requested_tier": "frontier"
+        }
+      ],
+      "refusal_log": []
+    },
+    "totals": {
+      "spans": 10,
+      "by_kind": {
+        "plan": 3,
+        "node": 2,
+        "agent_loop": 3,
+        "provider_call": 1,
+        "run": 1
+      },
+      "provider_calls": 1,
+      "input_tokens": 216,
+      "output_tokens": 356,
+      "cost": 0.000588,
+      "trace_ids": [
+        "a59536ca222c7dc18c836df9f41d55cc"
+      ]
+    },
+    "spans": [
+      {
+        "name": "plan",
+        "kind": "plan",
+        "span_id": "850ce848fc469d0c",
+        "parent_span_id": "beb15b11a56fe7f7",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306495643904,
+        "end_time": 1785668306495643904,
+        "duration_ns": 0,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "plan",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.plan.reason": "first frontier selected for memory",
+          "s15.plan.added": "recall",
+          "s15.plan.added_count": 1,
+          "s15.plan.cancelled": "",
+          "s15.plan.finish": false
+        },
+        "events": []
+      },
+      {
+        "name": "node recall",
+        "kind": "node",
+        "span_id": "b5fd756e64b80b6d",
+        "parent_span_id": "beb15b11a56fe7f7",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306496644096,
+        "end_time": 1785668306497644032,
+        "duration_ns": 999936,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "node",
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "memory_recall",
+          "gen_ai.agent.name": "memory_recall",
+          "s15.node.id": "recall",
+          "s15.run.id": "run-1df3248354f2",
+          "s15.tier": "economy",
+          "s15.node.state": "succeeded"
+        },
+        "events": []
+      },
+      {
+        "name": "agent loop 1",
+        "kind": "agent_loop",
+        "span_id": "beb15b11a56fe7f7",
+        "parent_span_id": "27f9745c18bbc976",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306495643904,
+        "end_time": 1785668306497644032,
+        "duration_ns": 2000128,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "agent_loop",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.loop.round": 1,
+          "s15.loop.trigger_event": 1
+        },
+        "events": []
+      },
+      {
+        "name": "plan",
+        "kind": "plan",
+        "span_id": "f8227887b0b186df",
+        "parent_span_id": "7b903cd4be53f797",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306498643968,
+        "end_time": 1785668306498643968,
+        "duration_ns": 0,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "plan",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.plan.reason": "authorized retrieval completed",
+          "s15.plan.added": "answer",
+          "s15.plan.added_count": 1,
+          "s15.plan.cancelled": "",
+          "s15.plan.finish": false
+        },
+        "events": []
+      },
+      {
+        "name": "chat gemini-3.1-flash-lite",
+        "kind": "provider_call",
+        "span_id": "5240abe5a37c389f",
+        "parent_span_id": "aea3d7eac0a730e7",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306494643968,
+        "end_time": 1785668308815643968,
+        "duration_ns": 2321000000,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "provider_call",
+          "gen_ai.operation.name": "chat",
+          "gen_ai.provider.name": "gemini_1",
+          "gen_ai.request.model": "gemini-3.1-flash-lite",
+          "gen_ai.response.model": "gemini-3.1-flash-lite",
+          "gen_ai.usage.input_tokens": 216,
+          "gen_ai.usage.output_tokens": 356,
+          "s15.cost": 0.000588,
+          "s15.currency": "USD",
+          "s15.tier": "standard",
+          "s15.node.id": "answer",
+          "s15.budget.decision": "downgrade",
+          "s15.budget.remaining": 0.019412,
+          "s15.cost.projected": 0.00162375,
+          "gen_ai.request.reasoning_effort": "off"
+        },
+        "events": []
+      },
+      {
+        "name": "node answer",
+        "kind": "node",
+        "span_id": "aea3d7eac0a730e7",
+        "parent_span_id": "7b903cd4be53f797",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306494643968,
+        "end_time": 1785668308815643968,
+        "duration_ns": 2321000000,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "node",
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.tool.name": "answer_with_evidence",
+          "gen_ai.agent.name": "answer_with_evidence",
+          "s15.node.id": "answer",
+          "s15.run.id": "run-1df3248354f2",
+          "s15.tier": "frontier",
+          "s15.node.state": "succeeded"
+        },
+        "events": [
+          {
+            "name": "budget.decision",
+            "attributes": {
+              "s15.budget.decision": "downgrade",
+              "s15.budget.reason": "frontier does not fit the 0.016000 node allowance",
+              "s15.tier": "standard",
+              "s15.tier.requested": "frontier",
+              "s15.budget.projected_cost": 0.00162375
+            }
+          }
+        ]
+      },
+      {
+        "name": "agent loop 2",
+        "kind": "agent_loop",
+        "span_id": "7b903cd4be53f797",
+        "parent_span_id": "27f9745c18bbc976",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306494643968,
+        "end_time": 1785668308815643968,
+        "duration_ns": 2321000000,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "agent_loop",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.loop.round": 2,
+          "s15.loop.trigger_event": 4
+        },
+        "events": []
+      },
+      {
+        "name": "plan",
+        "kind": "plan",
+        "span_id": "ed5ac7f73c6b69ac",
+        "parent_span_id": "9b4e59139b4711a8",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306501643776,
+        "end_time": 1785668306501643776,
+        "duration_ns": 0,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "plan",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.plan.reason": "grounded answer produced",
+          "s15.plan.added": "",
+          "s15.plan.added_count": 0,
+          "s15.plan.cancelled": "",
+          "s15.plan.finish": true
+        },
+        "events": []
+      },
+      {
+        "name": "agent loop 3",
+        "kind": "agent_loop",
+        "span_id": "9b4e59139b4711a8",
+        "parent_span_id": "27f9745c18bbc976",
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306501643776,
+        "end_time": 1785668306501643776,
+        "duration_ns": 0,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "agent_loop",
+          "gen_ai.operation.name": "invoke_agent",
+          "s15.loop.round": 3,
+          "s15.loop.trigger_event": 7
+        },
+        "events": []
+      },
+      {
+        "name": "run run-1df3248354f2",
+        "kind": "run",
+        "span_id": "27f9745c18bbc976",
+        "parent_span_id": null,
+        "trace_id": "a59536ca222c7dc18c836df9f41d55cc",
+        "start_time": 1785668306494643968,
+        "end_time": 1785668308815643968,
+        "duration_ns": 2321000000,
+        "status": "UNSET",
+        "attributes": {
+          "s15.span.kind": "run",
+          "s15.run.id": "run-1df3248354f2",
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": "s15code",
+          "s15.run.finished": true,
+          "s15.journal.events": 8,
+          "s15.principal": "demo/you",
+          "s15.budget.total": 0.02,
+          "s15.budget.spent": 0.000588,
+          "s15.budget.remaining": 0.019412,
+          "s15.currency": "USD",
+          "s15.budget.refusals": 0,
+          "s15.budget.downgrades": 1,
+          "s15.provider_calls": 1,
+          "s15.loops": 3,
+          "s15.cost": 0.000588
+        },
+        "events": []
+      }
+    ]
+  }
+}

@@ -32,15 +32,21 @@ clean-checkout CI would never surface it.
 
 ## 2. The five proofs
 
-All executed in **live mode** against the running gateway. All passed.
+All executed in **live mode** against the running gateway. All passed. Each row
+links to the proof's own machine-readable output, exactly as written to
+`proofs/out/` — every check, every fact, every number behind the summaries below.
 
-| Proof | Checks | Headline |
-|---|---|---|
-| `p1_cost_per_task` | 9/9 | 36 answering calls, 36 ledger charges, 890 s |
-| `p2_budget_holds` | 5/5 | ceiling held at all four allowances |
-| `p3_denial_of_wallet` | 6/6 | 200 rounds → 60 admitted, **140 refused** |
-| `p4_trace_export` | 15/15 | round-tripped via Jaeger, cost delta **0.000e+00** |
-| `p7_cross_model_ladder` | 10/10 | three providers; a downgrade changes the **model** |
+| Proof | Checks | Headline | Log |
+|---|---|---|---|
+| `p1_cost_per_task` | 9/9 | 36 answering calls, 36 ledger charges, 890 s | [json](logs/p1_cost_per_task.json) |
+| `p2_budget_holds` | 5/5 | ceiling held at all four allowances | [json](logs/p2_budget_holds.json) |
+| `p3_denial_of_wallet` | 6/6 | 200 rounds → 60 admitted, **140 refused** | [json](logs/p3_denial_of_wallet.json) |
+| `p4_trace_export` | 15/15 | round-tripped via Jaeger, cost delta **0.000e+00** | [json](logs/p4_trace_export.json) |
+| `p7_cross_model_ladder` | 10/10 | three providers; a downgrade changes the **model** | [json](logs/p7_cross_model_ladder.json) |
+
+Absolute home paths in these files are replaced with `<repo>` / `<path>` / `<tmp>`;
+nothing else is altered, and each remains valid JSON with its `ok` flag and check
+list intact.
 
 Two results worth pulling out.
 

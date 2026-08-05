@@ -1,0 +1,207 @@
+{
+  "proof": "p7_cross_model_ladder",
+  "ok": true,
+  "mode": "live",
+  "mode_detail": {
+    "base_url": "http://127.0.0.1:8111"
+  },
+  "arguments": {
+    "task": "Compare two approaches to bounding agent spend.",
+    "budget": 0.05,
+    "principal": "proofs/s15/reviewer",
+    "respond_as": "text",
+    "otel_endpoint": null
+  },
+  "economics": {
+    "directory": "<repo>/config",
+    "currency": "USD",
+    "tier_order": [
+      "economy",
+      "standard",
+      "frontier"
+    ],
+    "default_tier": "standard",
+    "tier_models": {
+      "economy": "openai/gpt-oss-120b",
+      "standard": "gemini-3.1-flash-lite",
+      "frontier": "openai/gpt-4.1"
+    },
+    "default_budget": 0.05,
+    "thresholds": {
+      "downgrade_at": 0.5,
+      "refuse_at": 0.9,
+      "headroom_fraction": 0.02,
+      "reserve_fraction": 0.2,
+      "max_calls_per_run": 60,
+      "max_calls_per_node": 6
+    }
+  },
+  "facts": {
+    "ladder": "economy < standard < frontier",
+    "rung economy": "groq / openai/gpt-oss-120b  projected 0.00038805  charged 0.00039765  91in/512out  2003 chars",
+    "rung standard": "gemini_1 / gemini-3.1-flash-lite  projected 0.00154275  charged 0.00070300  16in/466out  2027 chars",
+    "rung frontier": "openrouter / openai/gpt-4.1  projected 0.03282200  charged 0.00195200  28in/237out  1077 chars",
+    "asked frontier, allowance for economy": "served economy on groq / openai/gpt-oss-120b  (downgrade, charged 0.00039765)",
+    "asked frontier, allowance for standard": "served standard on gemini_1 / gemini-3.1-flash-lite  (downgrade, charged 0.00070300)",
+    "projected spread": "84.6x  (0.00038805 -> 0.03282200)",
+    "measured spread": "4.91x  (0.00039765 -> 0.00195200)"
+  },
+  "checks": [
+    {
+      "claim": "every rung answered",
+      "ok": true,
+      "observed": "3 rungs"
+    },
+    {
+      "claim": "each rung is served by the model its config names",
+      "ok": true,
+      "observed": {
+        "economy": "openai/gpt-oss-120b",
+        "standard": "gemini-3.1-flash-lite",
+        "frontier": "openai/gpt-4.1"
+      }
+    },
+    {
+      "claim": "no two rungs are the same model",
+      "ok": true,
+      "observed": [
+        "gemini-3.1-flash-lite",
+        "openai/gpt-4.1",
+        "openai/gpt-oss-120b"
+      ]
+    },
+    {
+      "claim": "the rungs are spread across providers, not one provider's menu",
+      "ok": true,
+      "observed": {
+        "configured": {
+          "economy": "groq",
+          "standard": "gemini",
+          "frontier": "openrouter"
+        },
+        "reported": {
+          "economy": "groq",
+          "standard": "gemini_1",
+          "frontier": "openrouter"
+        }
+      }
+    },
+    {
+      "claim": "no rung returns empty text",
+      "ok": true,
+      "observed": "3 rungs answered"
+    },
+    {
+      "claim": "a node allowance below the requested rung is served lower down the ladder",
+      "ok": true,
+      "observed": {
+        "economy": "economy",
+        "standard": "standard"
+      }
+    },
+    {
+      "claim": "every downgrade is recorded as one",
+      "ok": true,
+      "observed": {
+        "economy": "downgrade",
+        "standard": "downgrade"
+      }
+    },
+    {
+      "claim": "a downgrade changes the MODEL, not just the token budget",
+      "ok": true,
+      "observed": {
+        "requested_model": "openai/gpt-4.1",
+        "served_models": {
+          "economy": "openai/gpt-oss-120b",
+          "standard": "gemini-3.1-flash-lite"
+        }
+      }
+    },
+    {
+      "claim": "projected cost rises monotonically along the ladder",
+      "ok": true,
+      "observed": {
+        "economy": 0.00038805,
+        "standard": 0.00154275,
+        "frontier": 0.032822
+      }
+    },
+    {
+      "claim": "the top rung measurably costs more than the bottom rung",
+      "ok": true,
+      "observed": "0.00195200 > 0.00039765"
+    }
+  ],
+  "detail": {
+    "observed": {
+      "est_input_tokens": 27,
+      "per_rung": {
+        "economy": {
+          "requested_tier": "economy",
+          "served_tier": "economy",
+          "configured_model": "openai/gpt-oss-120b",
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "cost": 0.00039765,
+          "input_tokens": 91,
+          "output_tokens": 512,
+          "text_chars": 2003,
+          "projected": 0.00038805,
+          "decision": "proceed"
+        },
+        "standard": {
+          "requested_tier": "standard",
+          "served_tier": "standard",
+          "configured_model": "gemini-3.1-flash-lite",
+          "provider": "gemini_1",
+          "model": "gemini-3.1-flash-lite",
+          "cost": 0.000703,
+          "input_tokens": 16,
+          "output_tokens": 466,
+          "text_chars": 2027,
+          "projected": 0.00154275,
+          "decision": "proceed"
+        },
+        "frontier": {
+          "requested_tier": "frontier",
+          "served_tier": "frontier",
+          "configured_model": "openai/gpt-4.1",
+          "provider": "openrouter",
+          "model": "openai/gpt-4.1",
+          "cost": 0.001952,
+          "input_tokens": 28,
+          "output_tokens": 237,
+          "text_chars": 1077,
+          "projected": 0.032822,
+          "decision": "proceed"
+        }
+      },
+      "walk": {
+        "economy": {
+          "requested_tier": "frontier",
+          "served_tier": "economy",
+          "allowance": 0.0009654,
+          "provider": "groq",
+          "model": "openai/gpt-oss-120b",
+          "cost": 0.00039765,
+          "decision": "downgrade"
+        },
+        "standard": {
+          "requested_tier": "frontier",
+          "served_tier": "standard",
+          "allowance": 0.017182375,
+          "provider": "gemini_1",
+          "model": "gemini-3.1-flash-lite",
+          "cost": 0.000703,
+          "decision": "downgrade"
+        }
+      }
+    },
+    "tier_models": {
+      "economy": "openai/gpt-oss-120b",
+      "standard": "gemini-3.1-flash-lite",
+      "frontier": "openai/gpt-4.1"
+    }
+  }
+}
